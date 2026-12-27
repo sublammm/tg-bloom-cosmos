@@ -64,10 +64,11 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
+      align-items: center;
       gap: 8px;
-      width: min(94vw, 540px);
+      width: min(94vw, 560px);
     }
-    .btn {
+    .btn, .mode-select {
       appearance: none;
       border: 1px solid var(--border);
       background: rgba(34, 8, 16, 0.74);
@@ -82,10 +83,24 @@
       cursor: pointer;
       box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35), 0 0 18px rgba(255, 50, 95, 0.16);
       transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+      font-family: inherit;
+    }
+    .mode-select {
+      padding-right: 32px;
+      background-image: linear-gradient(45deg, transparent 50%, var(--fg) 50%),
+                        linear-gradient(135deg, var(--fg) 50%, transparent 50%);
+      background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      outline: none;
+    }
+    .mode-select option {
+      background: #1c070e;
+      color: #fff0f4;
     }
     .btn:active { transform: scale(0.95); }
-    .btn:hover {
-      background: rgba(65, 14, 28, 0.86);
+    .btn:hover, .mode-select:hover {
+      background-color: rgba(65, 14, 28, 0.86);
       border-color: rgba(255, 150, 180, 0.58);
     }
     .panel {
@@ -93,7 +108,7 @@
       right: 14px;
       bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
       z-index: 30;
-      width: min(90vw, 316px);
+      width: min(92vw, 316px);
       max-height: 68vh;
       overflow-y: auto;
       padding: 13px 15px;
@@ -117,10 +132,11 @@
     }
     .tabs {
       display: flex;
-      gap: 6px;
+      flex-wrap: wrap;
+      gap: 4px;
       background: rgba(20, 4, 9, 0.65);
       padding: 3px;
-      border-radius: 999px;
+      border-radius: 14px;
       border: 1px solid rgba(255, 140, 175, 0.2);
     }
     .tab {
@@ -128,9 +144,9 @@
       border: none;
       background: transparent;
       color: rgba(255, 225, 234, 0.72);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 500;
-      padding: 5px 11px;
+      padding: 5px 9px;
       border-radius: 999px;
       cursor: pointer;
     }
@@ -144,6 +160,7 @@
       color: rgba(255, 150, 180, 0.92);
       font-size: 12px;
       cursor: pointer;
+      white-space: nowrap;
     }
     .tab-pane {
       display: none;
@@ -151,6 +168,13 @@
       gap: 9px;
     }
     .tab-pane.active { display: flex; }
+    .section-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(255, 180, 205, 0.65);
+      margin-top: 4px;
+    }
     .row {
       display: grid;
       grid-template-columns: 1fr auto;
@@ -165,6 +189,47 @@
       accent-color: var(--accent);
       cursor: pointer;
     }
+    .row input[type="color"] {
+      width: 34px;
+      height: 22px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    .row select {
+      background: rgba(20, 4, 9, 0.85);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12px;
+      outline: none;
+    }
+    @media (min-width: 900px) {
+      .panel {
+        top: 20px;
+        bottom: auto;
+        right: 20px;
+        max-height: calc(100vh - 100px);
+      }
+    }
+    @media (max-width: 520px) {
+      .btn, .mode-select {
+        font-size: 12px;
+        padding: 9px 12px;
+      }
+      .mode-select { padding-right: 28px; }
+      .panel {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        width: 94vw;
+        max-height: 55vh;
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 70px);
+      }
+    }
   </style>
 </head>
 <body>
@@ -175,12 +240,44 @@
   <div class="panel" id="panel">
     <div class="panel-head">
       <div class="tabs">
-        <button class="tab active" id="tabRose" data-tab="rose">цветок</button>
-        <button class="tab" id="tabGalaxy" data-tab="galaxy">галактика</button>
+        <button class="tab active" data-tab="rose">роза</button>
+        <button class="tab" data-tab="galaxy">космос</button>
+        <button class="tab" data-tab="sakura">сакура</button>
+        <button class="tab" data-tab="cat">кот</button>
       </div>
       <button class="panel-reset" id="resetBtn">сброс</button>
     </div>
 
+    <!-- Общие настройки цвета и масштаба -->
+    <div class="section-label">общие и цвета</div>
+    <label class="row">
+      <span>цветовая гамма</span>
+      <select id="paletteSelect">
+        <option value="original">оригинал</option>
+        <option value="cyber">киберпанк</option>
+        <option value="gold">золото</option>
+        <option value="emerald">изумруд</option>
+        <option value="ice">лёд</option>
+        <option value="sunset">закат</option>
+      </select>
+    </label>
+    <label class="row">
+      <span>цвет фона</span>
+      <input id="bgColorInput" type="color" value="#140509" />
+    </label>
+    <label class="row">
+      <span>цвет партиклов фона</span>
+      <input id="moteColorInput" type="color" value="#ff6e91" />
+    </label>
+    <label class="row">
+      <span>масштаб</span>
+      <span id="zoomVal">1.00</span>
+      <input id="zoomSlider" type="range" min="0.45" max="2.6" step="0.05" value="1.0" />
+    </label>
+
+    <div class="section-label">параметры фигуры</div>
+
+    <!-- Роза -->
     <div class="tab-pane active" id="paneRose">
       <label class="row">
         <span>авто-вращение</span>
@@ -209,6 +306,7 @@
       </label>
     </div>
 
+    <!-- Галактика -->
     <div class="tab-pane" id="paneGalaxy">
       <label class="row">
         <span>закручивание</span>
@@ -256,11 +354,74 @@
         <input id="gDust" type="range" min="15" max="100" step="5" value="35" />
       </label>
     </div>
+
+    <!-- Сакура -->
+    <div class="tab-pane" id="paneSakura">
+      <label class="row">
+        <span>авто-вращение</span>
+        <span id="sSpinVal">0.18</span>
+        <input id="sSpin" type="range" min="0" max="1.2" step="0.02" value="0.18" />
+      </label>
+      <label class="row">
+        <span>скорость лепестков</span>
+        <span id="sFallVal">1.00</span>
+        <input id="sFall" type="range" min="0.2" max="2.5" step="0.05" value="1.00" />
+      </label>
+      <label class="row">
+        <span>свечение (bloom)</span>
+        <span id="sBloomVal">0.46</span>
+        <input id="sBloom" type="range" min="0" max="1.1" step="0.02" value="0.46" />
+      </label>
+      <label class="row">
+        <span>размер символа</span>
+        <span id="sCellVal">5</span>
+        <input id="sCell" type="range" min="3" max="8" step="1" value="5" />
+      </label>
+      <label class="row">
+        <span>плотность распыления</span>
+        <span id="sDustVal">35%</span>
+        <input id="sDust" type="range" min="15" max="100" step="5" value="35" />
+      </label>
+    </div>
+
+    <!-- Кот -->
+    <div class="tab-pane" id="paneCat">
+      <label class="row">
+        <span>авто-вращение</span>
+        <span id="cSpinVal">0.12</span>
+        <input id="cSpin" type="range" min="0" max="1.2" step="0.02" value="0.12" />
+      </label>
+      <label class="row">
+        <span>взмах лапки</span>
+        <span id="cWaveVal">1.00</span>
+        <input id="cWave" type="range" min="0" max="2.2" step="0.05" value="1.00" />
+      </label>
+      <label class="row">
+        <span>свечение (bloom)</span>
+        <span id="cBloomVal">0.36</span>
+        <input id="cBloom" type="range" min="0" max="1.1" step="0.02" value="0.36" />
+      </label>
+      <label class="row">
+        <span>размер символа</span>
+        <span id="cCellVal">5</span>
+        <input id="cCell" type="range" min="3" max="8" step="1" value="5" />
+      </label>
+      <label class="row">
+        <span>плотность распыления</span>
+        <span id="cDustVal">35%</span>
+        <input id="cDust" type="range" min="15" max="100" step="5" value="35" />
+      </label>
+    </div>
   </div>
 
   <div class="controls">
     <button class="btn" id="dissolveBtn">распылить</button>
-    <button class="btn" id="modeBtn">режим: роза</button>
+    <select class="mode-select" id="modeSelect" aria-label="Выбор режима">
+      <option value="rose">режим: роза</option>
+      <option value="galaxy">режим: галактика</option>
+      <option value="sakura">режим: сакура</option>
+      <option value="cat">режим: кот</option>
+    </select>
     <button class="btn" id="settingsBtn">параметры</button>
   </div>
 
@@ -286,18 +447,115 @@
     const bctx = bloomCanvas.getContext('2d');
     const titleEl = document.getElementById('title');
     const dissolveBtn = document.getElementById('dissolveBtn');
-    const modeBtn = document.getElementById('modeBtn');
+    const modeSelect = document.getElementById('modeSelect');
     const settingsBtn = document.getElementById('settingsBtn');
     const panel = document.getElementById('panel');
+
+    const paletteSelect = document.getElementById('paletteSelect');
+    const bgColorInput = document.getElementById('bgColorInput');
+    const moteColorInput = document.getElementById('moteColorInput');
+    const zoomSlider = document.getElementById('zoomSlider');
+    const zoomVal = document.getElementById('zoomVal');
 
     const DEFAULTS = {
       rose: { spin: 0.28, edge: 1.35, bloom: 0.48, cell: 5, dust: 35 },
       galaxy: { swirl: 0.42, twinkle: 0.75, arms: 4, dustLane: 0.70, density: 100, tilt: 1.08, bloom: 0.56, cell: 5, dust: 35 },
+      sakura: { spin: 0.18, fall: 1.00, bloom: 0.46, cell: 5, dust: 35 },
+      cat: { spin: 0.12, wave: 1.00, bloom: 0.36, cell: 5, dust: 35 },
     };
     const cfg = {
       rose: { ...DEFAULTS.rose },
       galaxy: { ...DEFAULTS.galaxy },
+      sakura: { ...DEFAULTS.sakura },
+      cat: { ...DEFAULTS.cat },
     };
+
+    const PALETTES = {
+      original: { hueShift: 0, sat: 1, bg: '#140509', mote: '#ff6e91' },
+      cyber: { hueShift: 190, sat: 1.25, bg: '#07081a', mote: '#42f5ff' },
+      gold: { hueShift: 42, sat: 1.15, bg: '#120d04', mote: '#ffd166' },
+      emerald: { hueShift: 135, sat: 1.1, bg: '#04120c', mote: '#38ef7d' },
+      ice: { hueShift: 205, sat: 0.9, bg: '#040e16', mote: '#a8e6ff' },
+      sunset: { hueShift: 18, sat: 1.2, bg: '#180907', mote: '#ff8a5b' },
+    };
+
+    let currentPalette = 'original';
+    let bgColor = '#140509';
+    let moteColor = '#ff6e91';
+
+    function hexToRgb(hex) {
+      const h = hex.replace('#', '');
+      const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+
+    function applyThemeColors() {
+      document.documentElement.style.setProperty('--bg', bgColor);
+      document.body.style.background = bgColor;
+      if (tg) {
+        try { tg.setHeaderColor?.(bgColor); } catch (_) {}
+        try { tg.setBackgroundColor?.(bgColor); } catch (_) {}
+      }
+    }
+
+    function shiftColor(r, g, b) {
+      if (currentPalette === 'original') return { r, g, b };
+      const pal = PALETTES[currentPalette];
+      // Convert RGB to HSL
+      let rn = r / 255, gn = g / 255, bn = b / 255;
+      const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+          case rn: h = (gn - bn) / d + (gn < bn ? 6 : 0); break;
+          case gn: h = (bn - rn) / d + 2; break;
+          case bn: h = (rn - gn) / d + 4; break;
+        }
+        h /= 6;
+      }
+      h = (h + pal.hueShift / 360) % 1;
+      s = Math.min(1, s * pal.sat);
+      if (s === 0) {
+        const v = Math.round(l * 255);
+        return { r: v, g: v, b: v };
+      }
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      const p = 2 * l - q;
+      const hue2rgb = (p, q, t) => {
+        if (t < 0) t += 1;
+        if (t > 1) t -= 1;
+        if (t < 1/6) return p + (q - p) * 6 * t;
+        if (t < 1/2) return q;
+        if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+        return p;
+      };
+      return {
+        r: Math.round(hue2rgb(p, q, h + 1/3) * 255),
+        g: Math.round(hue2rgb(p, q, h) * 255),
+        b: Math.round(hue2rgb(p, q, h - 1/3) * 255),
+      };
+    }
+
+    paletteSelect.addEventListener('change', (e) => {
+      currentPalette = e.target.value;
+      const pal = PALETTES[currentPalette];
+      bgColor = pal.bg;
+      moteColor = pal.mote;
+      bgColorInput.value = bgColor;
+      moteColorInput.value = moteColor;
+      applyThemeColors();
+    });
+
+    bgColorInput.addEventListener('input', (e) => {
+      bgColor = e.target.value;
+      applyThemeColors();
+    });
+
+    moteColorInput.addEventListener('input', (e) => {
+      moteColor = e.target.value;
+    });
 
     const roseBindings = [
       ['spin', 'rSpin', 'rSpinVal', v => v.toFixed(2)],
@@ -317,13 +575,29 @@
       ['cell', 'gCell', 'gCellVal', v => String(v)],
       ['dust', 'gDust', 'gDustVal', v => `${v}%`],
     ];
+    const sakuraBindings = [
+      ['spin', 'sSpin', 'sSpinVal', v => v.toFixed(2)],
+      ['fall', 'sFall', 'sFallVal', v => v.toFixed(2)],
+      ['bloom', 'sBloom', 'sBloomVal', v => v.toFixed(2)],
+      ['cell', 'sCell', 'sCellVal', v => String(v)],
+      ['dust', 'sDust', 'sDustVal', v => `${v}%`],
+    ];
+    const catBindings = [
+      ['spin', 'cSpin', 'cSpinVal', v => v.toFixed(2)],
+      ['wave', 'cWave', 'cWaveVal', v => v.toFixed(2)],
+      ['bloom', 'cBloom', 'cBloomVal', v => v.toFixed(2)],
+      ['cell', 'cCell', 'cCellVal', v => String(v)],
+      ['dust', 'cDust', 'cDustVal', v => `${v}%`],
+    ];
 
-    let objectType = 'rose'; // 'rose' | 'galaxy'
+    let objectType = 'rose'; // 'rose' | 'galaxy' | 'sakura' | 'cat'
 
     function setActiveTab(tab) {
       document.querySelectorAll('.tab').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
       document.getElementById('paneRose').classList.toggle('active', tab === 'rose');
       document.getElementById('paneGalaxy').classList.toggle('active', tab === 'galaxy');
+      document.getElementById('paneSakura').classList.toggle('active', tab === 'sakura');
+      document.getElementById('paneCat').classList.toggle('active', tab === 'cat');
     }
 
     document.querySelectorAll('.tab').forEach(btn => {
@@ -332,17 +606,24 @@
 
     function syncUI() {
       for (const [k, inputId, valId, fmt] of roseBindings) {
-        const inp = document.getElementById(inputId);
-        inp.value = cfg.rose[k];
+        document.getElementById(inputId).value = cfg.rose[k];
         document.getElementById(valId).textContent = fmt(cfg.rose[k]);
       }
       for (const [k, inputId, valId, fmt] of galaxyBindings) {
-        const inp = document.getElementById(inputId);
-        inp.value = cfg.galaxy[k];
+        document.getElementById(inputId).value = cfg.galaxy[k];
         document.getElementById(valId).textContent = fmt(cfg.galaxy[k]);
       }
-      const activeCfg = cfg[objectType];
-      bloomCanvas.style.opacity = String(activeCfg.bloom);
+      for (const [k, inputId, valId, fmt] of sakuraBindings) {
+        document.getElementById(inputId).value = cfg.sakura[k];
+        document.getElementById(valId).textContent = fmt(cfg.sakura[k]);
+      }
+      for (const [k, inputId, valId, fmt] of catBindings) {
+        document.getElementById(inputId).value = cfg.cat[k];
+        document.getElementById(valId).textContent = fmt(cfg.cat[k]);
+      }
+      bloomCanvas.style.opacity = String(cfg[objectType].bloom);
+      zoomSlider.value = zoom.toFixed(2);
+      zoomVal.textContent = zoom.toFixed(2);
       recalcGrid();
     }
 
@@ -356,9 +637,24 @@
     }
     bindGroup('rose', roseBindings);
     bindGroup('galaxy', galaxyBindings);
+    bindGroup('sakura', sakuraBindings);
+    bindGroup('cat', catBindings);
+
+    zoomSlider.addEventListener('input', (e) => {
+      zoom = Number(e.target.value);
+      zoomVal.textContent = zoom.toFixed(2);
+    });
 
     document.getElementById('resetBtn').addEventListener('click', () => {
       cfg[objectType] = { ...DEFAULTS[objectType] };
+      currentPalette = 'original';
+      paletteSelect.value = 'original';
+      bgColor = PALETTES.original.bg;
+      moteColor = PALETTES.original.mote;
+      bgColorInput.value = bgColor;
+      moteColorInput.value = moteColor;
+      zoom = 1.0;
+      applyThemeColors();
       syncUI();
     });
 
@@ -380,7 +676,7 @@
     const GLYPHS = '·.:-=+*#%@';
     const WORD = 'ROSE';
 
-    // Реалистичная галактика: рукава + пылевые прожилки + фоновые звёзды
+    // Галактика
     const galaxyStars = Array.from({ length: 2800 }, (_, i) => {
       const isField = i < 480;
       if (isField) {
@@ -397,7 +693,7 @@
           laneFactor: 0,
         };
       }
-      const armCount = 6; // кратно 2, 3, 4, 6 для фильтрации по числу рукавов
+      const armCount = 6;
       const arm = i % armCount;
       const t = Math.pow(Math.random(), 0.66);
       const radius = t * 1.35;
@@ -408,18 +704,222 @@
       const height = (Math.random() - 0.5) * (0.34 * (1 - t * 0.72));
       const ch = GLYPHS[Math.min(GLYPHS.length - 1, Math.floor((1 - t * 0.72) * GLYPHS.length))];
       return {
-        isField: false,
-        arm,
-        radius,
-        baseAngle,
-        height,
-        t,
-        ch,
+        isField: false, arm, radius, baseAngle, height, t, ch,
         phase: Math.random() * Math.PI * 2,
         twinkleSpeed: 1.2 + Math.random() * 4.0,
         laneFactor: dustLane,
       };
     });
+
+    // Сакура: ствол, ветви, крона и падающие лепестки
+    const sakuraPoints = [];
+    const fallingPetals = [];
+    (function buildSakura() {
+      // Коричневый ствол с лёгким изгибом
+      for (let i = 0; i < 420; i++) {
+        const t = i / 420;
+        const y = 0.88 - t * 1.05;
+        const curveX = Math.sin(t * 3.1) * 0.09 - 0.04 * t;
+        const radius = 0.095 * (1 - t * 0.62) + (t < 0.12 ? (0.12 - t) * 0.45 : 0);
+        const ang = Math.random() * Math.PI * 2;
+        sakuraPoints.push({
+          x: curveX + Math.cos(ang) * radius,
+          y,
+          z: Math.sin(ang) * radius,
+          type: 'trunk',
+          ch: t < 0.2 ? '#' : (Math.random() < 0.5 ? '|' : ':'),
+          r: 108 + Math.floor(Math.random() * 36),
+          g: 64 + Math.floor(Math.random() * 24),
+          b: 40 + Math.floor(Math.random() * 18),
+        });
+      }
+      // Ветви
+      const branches = [
+        { ox: -0.02, oy: -0.02, dx: -0.46, dy: -0.26, dz: 0.12 },
+        { ox: 0.02, oy: -0.10, dx: 0.48, dy: -0.24, dz: -0.10 },
+        { ox: -0.01, oy: -0.16, dx: -0.28, dy: -0.34, dz: -0.28 },
+        { ox: 0.03, oy: -0.14, dx: 0.30, dy: -0.36, dz: 0.26 },
+        { ox: 0.00, oy: -0.18, dx: 0.02, dy: -0.42, dz: 0.04 },
+      ];
+      for (const br of branches) {
+        for (let i = 0; i < 65; i++) {
+          const t = i / 65;
+          const x = br.ox + br.dx * t + (Math.random() - 0.5) * 0.03 * (1 - t);
+          const y = br.oy + br.dy * t + Math.sin(t * Math.PI) * -0.05;
+          const z = br.dz * t + (Math.random() - 0.5) * 0.03 * (1 - t);
+          sakuraPoints.push({
+            x, y, z, type: 'trunk',
+            ch: Math.random() < 0.5 ? '/' : '=',
+            r: 118 + Math.floor(Math.random() * 30),
+            g: 70 + Math.floor(Math.random() * 20),
+            b: 46 + Math.floor(Math.random() * 18),
+          });
+        }
+        // Крона вокруг конца ветви
+        const cx = br.ox + br.dx;
+        const cy = br.oy + br.dy - 0.04;
+        const cz = br.dz;
+        for (let i = 0; i < 240; i++) {
+          const u = Math.random();
+          const v = Math.random();
+          const theta = u * 2 * Math.PI;
+          const phi = Math.acos(2 * v - 1);
+          const rad = 0.08 + Math.pow(Math.random(), 0.55) * 0.28;
+          const px = cx + rad * Math.sin(phi) * Math.cos(theta) * 1.25;
+          const py = cy + rad * Math.cos(phi) * 0.72;
+          const pz = cz + rad * Math.sin(phi) * Math.sin(theta) * 1.15;
+          const bright = Math.random();
+          sakuraPoints.push({
+            x: px, y: py, z: pz, type: 'blossom',
+            ch: bright > 0.7 ? '*' : (bright > 0.35 ? '·' : '+'),
+            r: 255,
+            g: Math.floor(160 + bright * 72),
+            b: Math.floor(195 + bright * 48),
+          });
+        }
+      }
+      // Падающие лепестки
+      for (let i = 0; i < 95; i++) {
+        fallingPetals.push({
+          x: (Math.random() - 0.5) * 1.8,
+          y: -0.75 + Math.random() * 1.75,
+          z: (Math.random() - 0.5) * 1.2,
+          vy: 0.14 + Math.random() * 0.22,
+          vx: (Math.random() - 0.5) * 0.08,
+          phase: Math.random() * Math.PI * 2,
+          ch: Math.random() < 0.5 ? '·' : '*',
+          r: 255,
+          g: Math.floor(175 + Math.random() * 55),
+          b: Math.floor(205 + Math.random() * 40),
+        });
+      }
+    })();
+
+    // Манэки-нэко (кот удачи)
+    const catPoints = [];
+    (function buildCat() {
+      const addEllipsoid = (cx, cy, cz, rx, ry, rz, count, r, g, b, ch = '●', tag = 'body') => {
+        for (let i = 0; i < count; i++) {
+          const u = Math.random() * Math.PI * 2;
+          const v = Math.acos(2 * Math.random() - 1);
+          const x = cx + rx * Math.sin(v) * Math.cos(u);
+          const y = cy + ry * Math.cos(v);
+          const z = cz + rz * Math.sin(v) * Math.sin(u);
+          catPoints.push({ x, y, z, r, g, b, ch, tag });
+        }
+      };
+      // Белое тело и голова
+      addEllipsoid(0, 0.28, 0, 0.44, 0.48, 0.34, 820, 245, 245, 248, '@', 'body');
+      addEllipsoid(0, -0.34, 0.02, 0.39, 0.32, 0.31, 650, 250, 250, 252, '@', 'body');
+      // Белые щёчки/лапы
+      addEllipsoid(-0.22, 0.72, 0.14, 0.14, 0.09, 0.14, 100, 242, 242, 246, '*', 'body');
+      addEllipsoid(0.22, 0.72, 0.14, 0.14, 0.09, 0.14, 100, 242, 242, 246, '*', 'body');
+      // Уши (внешние белые + внутренние красные)
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 120; i++) {
+          const t = Math.random();
+          const w = (1 - t) * 0.14;
+          const x = side * (0.22 + (Math.random() - 0.5) * w);
+          const y = -0.58 - t * 0.26;
+          const z = 0.03 + (Math.random() - 0.5) * 0.08 * (1 - t);
+          catPoints.push({ x, y, z, r: 248, g: 248, b: 250, ch: '#', tag: 'body' });
+        }
+        for (let i = 0; i < 85; i++) {
+          const t = Math.random();
+          const w = (1 - t) * 0.09;
+          const x = side * (0.22 + (Math.random() - 0.5) * w);
+          const y = -0.59 - t * 0.19;
+          const z = 0.09;
+          catPoints.push({ x, y, z, r: 205, g: 28, b: 54, ch: '+', tag: 'ear' });
+        }
+      }
+      // Глаза (жёлтые с тёмными зрачками) и ресницы
+      for (const side of [-1, 1]) {
+        addEllipsoid(side * 0.14, -0.36, 0.30, 0.055, 0.048, 0.02, 40, 232, 218, 120, '·', 'eye');
+        addEllipsoid(side * 0.14, -0.36, 0.32, 0.022, 0.026, 0.01, 14, 24, 18, 22, '#', 'pupil');
+      }
+      // Носик и рот
+      addEllipsoid(0, -0.26, 0.325, 0.028, 0.02, 0.02, 16, 195, 72, 62, '·', 'nose');
+      // Усы
+      for (const side of [-1, 1]) {
+        for (const dy of [-0.03, 0, 0.03]) {
+          for (let i = 0; i < 8; i++) {
+            const t = i / 7;
+            catPoints.push({
+              x: side * (0.14 + t * 0.22),
+              y: -0.22 + dy + t * dy * 0.6,
+              z: 0.28 - t * 0.06,
+              r: 95, g: 82, b: 85, ch: '-', tag: 'whisker'
+            });
+          }
+        }
+      }
+      // Красный ошейник с белыми точками и колокольчиком
+      for (let i = 0; i < 160; i++) {
+        const a = (i / 160) * Math.PI * 2;
+        const x = Math.cos(a) * 0.34;
+        const z = Math.sin(a) * 0.27;
+        const isDot = i % 16 === 0 && z > 0;
+        catPoints.push({
+          x, y: -0.02 + (Math.random() - 0.5) * 0.045, z,
+          r: isDot ? 250 : 205,
+          g: isDot ? 250 : 28,
+          b: isDot ? 252 : 34,
+          ch: isDot ? 'o' : '#', tag: 'collar'
+        });
+      }
+      addEllipsoid(0, 0.05, 0.29, 0.055, 0.055, 0.055, 36, 240, 240, 248, '*', 'bell');
+      // Зелёный нагрудник
+      for (let i = 0; i < 190; i++) {
+        const t = Math.random();
+        const w = (1 - t * 0.88) * 0.29;
+        const x = (Math.random() - 0.5) * w * 1.9;
+        const y = 0.02 + t * 0.26;
+        const z = 0.30 + (1 - Math.abs(x)) * 0.03;
+        catPoints.push({ x, y, z, r: 28, g: 158, b: 102, ch: '+', tag: 'bib' });
+      }
+      // Золотая монета (кобан) в правой лапе
+      for (let i = 0; i < 240; i++) {
+        const u = (Math.random() - 0.5) * 2;
+        const v = (Math.random() - 0.5) * 2;
+        if (u * u + v * v > 1) continue;
+        const x = -0.14 + u * 0.20;
+        const y = 0.44 + v * 0.27;
+        const isMark = Math.abs(u) < 0.22 && (Math.abs(v) < 0.55 && Math.sin(v * 20) > 0.2);
+        catPoints.push({
+          x: x * 0.94 + (y - 0.44) * 0.25,
+          y,
+          z: 0.32,
+          r: isMark ? 60 : 235,
+          g: isMark ? 44 : 192,
+          b: isMark ? 18 : 62,
+          ch: isMark ? '#' : '*', tag: 'coin'
+        });
+      }
+      // Поднятая левая лапка (машущая)
+      for (let i = 0; i < 180; i++) {
+        const t = i / 180;
+        const ang = Math.random() * Math.PI * 2;
+        const rad = 0.095;
+        catPoints.push({
+          x: 0.40 + Math.cos(ang) * rad,
+          y: 0.14 - t * 0.56,
+          z: 0.18 + Math.sin(ang) * rad,
+          r: 248, g: 248, b: 252, ch: '@', tag: 'paw'
+        });
+      }
+      // Красные полоски на лапках (пальчики)
+      for (const side of [-1, 1]) {
+        for (const dx of [-0.07, -0.025, 0.025, 0.07]) {
+          for (let j = 0; j < 7; j++) {
+            catPoints.push({
+              x: side * 0.22 + dx, y: 0.70 + j * 0.012, z: 0.27,
+              r: 200, g: 45, b: 42, ch: '|', tag: 'pawmark'
+            });
+          }
+        }
+      }
+    })();
 
     let W = 0, H = 0, DPR = 1;
     let cell = 5;
@@ -437,7 +937,6 @@
     let zoom = 1.0;
     let velZoom = 0;
 
-    // Мультитач для drag + pinch zoom
     const pointers = new Map();
     let lastPinchDist = 0;
     let lastMidX = 0, lastMidY = 0, lastMoveTime = 0;
@@ -481,16 +980,16 @@
     resize();
     syncUI();
 
-    // Колесо мыши — приближение / отдаление
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
       panel.classList.remove('open');
       const factor = Math.exp(-e.deltaY * 0.0014);
       zoom = Math.max(0.45, Math.min(2.6, zoom * factor));
       velZoom = (factor - 1) * 2.2;
+      zoomSlider.value = zoom.toFixed(2);
+      zoomVal.textContent = zoom.toFixed(2);
     }, { passive: false });
 
-    // Pointer drag + pinch zoom двумя пальцами
     canvas.addEventListener('pointerdown', (e) => {
       panel.classList.remove('open');
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -539,6 +1038,8 @@
           const ratio = dist / lastPinchDist;
           zoom = Math.max(0.45, Math.min(2.6, zoom * ratio));
           velZoom = (ratio - 1) * 10;
+          zoomSlider.value = zoom.toFixed(2);
+          zoomVal.textContent = zoom.toFixed(2);
         }
         const dYaw = (midX - lastMidX) * 0.005;
         const dPitch = (midY - lastMidY) * 0.004;
@@ -567,6 +1068,13 @@
     canvas.addEventListener('pointerup', onPointerEnd);
     canvas.addEventListener('pointercancel', onPointerEnd);
 
+    const TITLES = {
+      rose: 'для тебя:',
+      galaxy: 'галактика для тебя:',
+      sakura: 'сакура для тебя:',
+      cat: 'удачи тебе:',
+    };
+
     function resetToObject(nextType) {
       objectType = nextType;
       animMode = 'rose';
@@ -574,15 +1082,15 @@
       dissolveTime = 0;
       bloomStart = performance.now();
       dissolveBtn.textContent = 'распылить';
-      modeBtn.textContent = objectType === 'rose' ? 'режим: роза' : 'режим: галактика';
-      titleEl.textContent = objectType === 'rose' ? 'для тебя:' : 'галактика для тебя:';
+      modeSelect.value = objectType;
+      titleEl.textContent = TITLES[objectType] || 'для тебя:';
       setActiveTab(objectType);
       syncUI();
       tg?.HapticFeedback?.impactOccurred?.('light');
     }
 
-    modeBtn.addEventListener('click', () => {
-      resetToObject(objectType === 'rose' ? 'galaxy' : 'rose');
+    modeSelect.addEventListener('change', (e) => {
+      resetToObject(e.target.value);
     });
 
     dissolveBtn.addEventListener('click', () => {
@@ -678,7 +1186,8 @@
       const g = Math.min(255, Math.floor(4 + diffuse * 18 + edgeBoost * 92 + coreGlow * 135));
       const b = Math.min(255, Math.floor(14 + diffuse * 28 + edgeBoost * 118 + coreGlow * 30));
 
-      return { r, g, b, intensity, coreGlow, isOuterEdge };
+      const shifted = shiftColor(r, g, b);
+      return { r: shifted.r, g: shifted.g, b: shifted.b, intensity, coreGlow, isOuterEdge };
     }
 
     function buildParticlesFromScene(samples) {
@@ -703,6 +1212,16 @@
       });
     }
 
+    function rotate3D(x, y, z, yaw, pitch) {
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const x1 = x * cy + z * sy;
+      const z1 = -x * sy + z * cy;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const y2 = y * cp - z1 * sp;
+      const z2 = y * sp + z1 * cp;
+      return { x: x1, y: y2, z: z2 };
+    }
+
     function render(now) {
       const dt = Math.min(0.05, (now - lastNow) / 1000);
       lastNow = now;
@@ -713,7 +1232,9 @@
       }
 
       if (pointers.size === 0 && animMode === 'rose') {
-        const baseSpin = objectType === 'rose' ? cfg.rose.spin : cfg.galaxy.swirl * 0.35;
+        const baseSpin = objectType === 'rose'
+          ? cfg.rose.spin
+          : (objectType === 'galaxy' ? cfg.galaxy.swirl * 0.35 : cfg[objectType].spin);
         userYaw += (baseSpin + velYaw) * dt;
         velYaw *= Math.pow(0.06, dt);
         if (Math.abs(velPitch) > 0.001) {
@@ -726,7 +1247,7 @@
       const bloom = animMode === 'rose' ? easeBloom(elapsed / 3.4) : 1;
       titleEl.style.opacity = String(smoothstep(0.1, 0.9, elapsed));
 
-      ctx.fillStyle = '#140509';
+      ctx.fillStyle = bgColor;
       ctx.fillRect(0, 0, W, H);
 
       const bgGrad = ctx.createRadialGradient(
@@ -734,14 +1255,25 @@
         W * 0.5, H * 0.5, Math.max(W, H) * 0.65
       );
       const glowAlpha = (0.14 + 0.2 * bloom) * (animMode === 'rose' ? 1 : Math.max(0.15, 1 - dissolveTime * 0.28));
+      const mRgb = hexToRgb(moteColor);
       if (objectType === 'rose') {
-        bgGrad.addColorStop(0, `rgba(155, 18, 48, ${glowAlpha})`);
-        bgGrad.addColorStop(0.55, `rgba(65, 6, 20, ${glowAlpha * 0.45})`);
+        const c1 = shiftColor(155, 18, 48);
+        const c2 = shiftColor(65, 6, 20);
+        bgGrad.addColorStop(0, `rgba(${c1.r}, ${c1.g}, ${c1.b}, ${glowAlpha})`);
+        bgGrad.addColorStop(0.55, `rgba(${c2.r}, ${c2.g}, ${c2.b}, ${glowAlpha * 0.45})`);
+      } else if (objectType === 'galaxy') {
+        const c1 = shiftColor(255, 205, 85);
+        const c2 = shiftColor(195, 42, 108);
+        bgGrad.addColorStop(0, `rgba(${c1.r}, ${c1.g}, ${c1.b}, ${glowAlpha * 0.78})`);
+        bgGrad.addColorStop(0.45, `rgba(${c2.r}, ${c2.g}, ${c2.b}, ${glowAlpha * 0.55})`);
+      } else if (objectType === 'sakura') {
+        bgGrad.addColorStop(0, `rgba(255, 155, 195, ${glowAlpha * 0.75})`);
+        bgGrad.addColorStop(0.55, `rgba(92, 34, 52, ${glowAlpha * 0.45})`);
       } else {
-        bgGrad.addColorStop(0, `rgba(255, 205, 85, ${glowAlpha * 0.78})`);
-        bgGrad.addColorStop(0.45, `rgba(195, 42, 108, ${glowAlpha * 0.55})`);
+        bgGrad.addColorStop(0, `rgba(220, 175, 95, ${glowAlpha * 0.45})`);
+        bgGrad.addColorStop(0.55, `rgba(125, 32, 42, ${glowAlpha * 0.3})`);
       }
-      bgGrad.addColorStop(1, 'rgba(20, 5, 9, 0)');
+      bgGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
@@ -756,8 +1288,8 @@
         const my = m.y * H;
         const pulse = 0.65 + 0.35 * Math.sin(now * 0.0014 + m.phase);
         const g = ctx.createRadialGradient(mx, my, 0, mx, my, m.r);
-        g.addColorStop(0, `rgba(255, 110, 145, ${m.alpha * pulse})`);
-        g.addColorStop(1, 'rgba(255, 110, 145, 0)');
+        g.addColorStop(0, `rgba(${mRgb.r}, ${mRgb.g}, ${mRgb.b}, ${m.alpha * pulse})`);
+        g.addColorStop(1, `rgba(${mRgb.r}, ${mRgb.g}, ${mRgb.b}, 0)`);
         ctx.fillStyle = g;
         ctx.beginPath();
         ctx.arc(mx, my, m.r, 0, Math.PI * 2);
@@ -829,8 +1361,7 @@
               }
             }
           }
-        } else {
-          // Реалистичная галактика: жёлтое ядро -> розово-малиновые рукава + пылевые прожилки
+        } else if (objectType === 'galaxy') {
           const g = cfg.galaxy;
           const scale = Math.min(W, H) * 0.34 * zoom;
           const tilt = g.tilt + (userPitch - 0.28) * 0.45;
@@ -847,13 +1378,9 @@
 
             let x0, y0, z0, k;
             if (s.isField) {
-              x0 = s.x;
-              y0 = s.y;
-              z0 = s.z;
-              k = 0.92;
+              x0 = s.x; y0 = s.y; z0 = s.z; k = 0.92;
             } else {
               const r = s.radius * (0.28 + 0.72 * bloom);
-              // Дифференциальное закручивание: центр вращается быстрее краёв
               const diffSpin = now * 0.001 * g.swirl * (0.25 + 1.35 / (0.35 + s.radius));
               const a = s.baseAngle + userYaw * 0.8 + diffSpin;
               x0 = Math.cos(a) * r;
@@ -870,28 +1397,93 @@
             const sy = cy + y1 * scale * persp;
             if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) continue;
 
-            // Пылевые прожилки затемняют часть рукавов для объёма как на фото
             const laneDark = s.isField ? 1 : (1 - g.dustLane * 0.62 * (s.laneFactor > 0.62 ? (s.laneFactor - 0.62) / 0.38 : 0));
 
-            // Жёлтый центр (255, 222, 92) -> розовые края (255, 72, 152)
-            const rCol = 255;
-            const gCol = Math.floor(222 * (1 - k) + 72 * k);
-            const bCol = Math.floor(92 * (1 - k) + 152 * k);
+            const rawR = 255;
+            const rawG = Math.floor(222 * (1 - k) + 72 * k);
+            const rawB = Math.floor(92 * (1 - k) + 152 * k);
+            const col = shiftColor(rawR, rawG, rawB);
 
             const brightBoost = twinkleWave > 0.93 ? 1.25 : 1.0;
             const alpha = clamp01(bloom * (s.isField ? 0.55 : 0.98 - k * 0.45) * twinkle * laneDark * brightBoost);
 
-            ctx.fillStyle = `rgba(${rCol},${gCol},${bCol},${alpha.toFixed(3)})`;
+            ctx.fillStyle = `rgba(${col.r},${col.g},${col.b},${alpha.toFixed(3)})`;
             ctx.fillText(s.ch, sx, sy);
 
             if (!s.isField && (k < 0.36 || twinkleWave > 0.92)) {
-              bctx.fillStyle = `rgba(${rCol},${gCol},${bCol},${(alpha * 0.55).toFixed(3)})`;
+              bctx.fillStyle = `rgba(${col.r},${col.g},${col.b},${(alpha * 0.55).toFixed(3)})`;
               bctx.fillRect(sx - cell * 0.45, sy - cell * 0.45, cell * 0.9, cell * 0.9);
             }
 
             if (s.phase > 1.45) {
-              activeSamples.push({ x: sx, y: sy, ch: s.ch, r: rCol, g: gCol, b: bCol });
+              activeSamples.push({ x: sx, y: sy, ch: s.ch, r: col.r, g: col.g, b: col.b });
             }
+          }
+        } else if (objectType === 'sakura') {
+          const scale = Math.min(W, H) * 0.42 * zoom;
+          const fallMul = cfg.sakura.fall;
+          for (let i = 0; i < sakuraPoints.length; i++) {
+            const p = sakuraPoints[i];
+            const rot = rotate3D(p.x, p.y, p.z, userYaw, userPitch * 0.45);
+            const persp = 1 / (1.85 - rot.z * 0.45);
+            const sx = cx + rot.x * scale * persp;
+            const sy = cy + rot.y * scale * persp;
+            if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) continue;
+
+            const col = p.type === 'trunk' ? { r: p.r, g: p.g, b: p.b } : shiftColor(p.r, p.g, p.b);
+            const alpha = clamp01(bloom * (p.type === 'trunk' ? 0.92 : 0.78 + 0.2 * persp));
+            ctx.fillStyle = `rgba(${col.r},${col.g},${col.b},${alpha.toFixed(3)})`;
+            ctx.fillText(p.ch, sx, sy);
+            if (p.type === 'blossom' && (i % 5 === 0)) {
+              bctx.fillStyle = `rgba(${col.r},${col.g},${col.b},${(alpha * 0.4).toFixed(3)})`;
+              bctx.fillRect(sx - cell * 0.4, sy - cell * 0.4, cell * 0.8, cell * 0.8);
+            }
+            if (i % 3 === 0) activeSamples.push({ x: sx, y: sy, ch: p.ch, r: col.r, g: col.g, b: col.b });
+          }
+          // Падающие лепестки
+          for (const fp of fallingPetals) {
+            fp.y += fp.vy * fallMul * dt;
+            fp.x += (Math.sin(now * 0.0018 + fp.phase) * 0.14 + fp.vx) * dt;
+            if (fp.y > 1.05) {
+              fp.y = -0.75;
+              fp.x = (Math.random() - 0.5) * 1.6;
+            }
+            const rot = rotate3D(fp.x, fp.y, fp.z, userYaw * 0.6, userPitch * 0.35);
+            const persp = 1 / (1.85 - rot.z * 0.45);
+            const sx = cx + rot.x * scale * persp;
+            const sy = cy + rot.y * scale * persp;
+            const col = shiftColor(fp.r, fp.g, fp.b);
+            ctx.fillStyle = `rgba(${col.r},${col.g},${col.b},0.88)`;
+            ctx.fillText(fp.ch, sx, sy);
+            bctx.fillStyle = `rgba(${col.r},${col.g},${col.b},0.32)`;
+            bctx.fillRect(sx - 2, sy - 2, 4, 4);
+          }
+        } else if (objectType === 'cat') {
+          const scale = Math.min(W, H) * 0.42 * zoom;
+          const waveAngle = Math.sin(now * 0.004 * Math.max(0.2, cfg.cat.wave)) * 0.22 * cfg.cat.wave;
+          for (let i = 0; i < catPoints.length; i++) {
+            const p = catPoints[i];
+            let px = p.x, py = p.y, pz = p.z;
+            if (p.tag === 'paw') {
+              const pivY = 0.14;
+              const dy = py - pivY;
+              py = pivY + dy * Math.cos(waveAngle);
+              pz += dy * Math.sin(waveAngle);
+            }
+            const rot = rotate3D(px, py, pz, userYaw, userPitch * 0.5);
+            const persp = 1 / (2.05 - rot.z * 0.42);
+            const sx = cx + rot.x * scale * persp;
+            const sy = cy + rot.y * scale * persp;
+            if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) continue;
+
+            const alpha = clamp01(bloom * (0.72 + 0.28 * Math.min(1, persp)));
+            ctx.fillStyle = `rgba(${p.r},${p.g},${p.b},${alpha.toFixed(3)})`;
+            ctx.fillText(p.ch, sx, sy);
+            if (p.tag === 'coin' || p.tag === 'bell') {
+              bctx.fillStyle = `rgba(${p.r},${p.g},${p.b},0.32)`;
+              bctx.fillRect(sx - 2, sy - 2, 4, 4);
+            }
+            if (i % 3 === 0) activeSamples.push({ x: sx, y: sy, ch: p.ch, r: p.r, g: p.g, b: p.b });
           }
         }
         lastSamples = activeSamples;
